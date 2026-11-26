@@ -1,7 +1,6 @@
 """Shared Shortform settings, revisions and deterministic text artwork."""
 from contextlib import contextmanager
 from copy import deepcopy
-import fcntl
 import hashlib
 import json
 import os
@@ -12,6 +11,7 @@ import uuid
 
 from PIL import Image, ImageDraw, ImageFont
 import caption_style
+from cutter_platform import file_lock
 
 DEFAULT_LAYOUT = {
     "video_yoff": 0,
@@ -53,14 +53,8 @@ def atomic_json(path, value):
 @contextmanager
 def project_lock(workdir):
     with _LOCK:
-        path = Path(workdir) / ".sf-settings.lock"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a") as stream:
-            fcntl.flock(stream, fcntl.LOCK_EX)
-            try:
-                yield
-            finally:
-                fcntl.flock(stream, fcntl.LOCK_UN)
+        with file_lock(Path(workdir) / ".sf-settings.lock"):
+            yield
 
 
 def resolve_layout(layout):
@@ -191,7 +185,10 @@ def text_bitmap(kind, layer, layout=None):
                                          style, x, y)
     image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    font = ImageFont.truetype(layer.get("font", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+    default_font = Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf")
+    if not default_font.is_file():  # Windows/Linux: mitgelieferte Inter
+        default_font = Path(__file__).resolve().parent.parent / "assets" / "fonts" / "Inter-Black.ttf"
+    font = ImageFont.truetype(layer.get("font") or str(default_font),
                              int(layer.get("size", 69 if kind == "title" else 66)))
     if kind == "title":
         y = int(layer.get("y", 268))

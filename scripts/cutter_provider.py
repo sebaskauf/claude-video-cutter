@@ -1,14 +1,11 @@
 """Provider-bound cutter PTYs. No live configuration mutation or guessed IDs."""
 from __future__ import annotations
 import base64
-from contextlib import contextmanager
 from dataclasses import dataclass
-import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
-import pty
 import queue
 import re
 import shutil
@@ -16,11 +13,27 @@ import signal
 import struct
 import subprocess
 import sys
-import termios
 import threading
 import time
 from urllib.parse import parse_qs, urlparse
 import uuid
+
+# file_lock bleibt hier importierbar (broll_*, sf_audio, cutter_broll_session).
+from cutter_platform import IS_WINDOWS, file_lock, pid_alive
+
+if IS_WINDOWS:
+    # Windows: ConPTY via pywinpty (requirements.txt, nur win32). Kein tmux.
+    try:
+        import winpty  # type: ignore
+    except ImportError:  # pragma: no cover
+        winpty = None
+else:
+    import fcntl
+    import pty
+    import termios
+    winpty = None
+
+WINDOWS_CODEX_UNAVAILABLE = "Codex im Cockpit ist unter Windows noch nicht verfügbar. Bitte Claude verwenden."
 
 PROVIDERS = ("claude", "codex")
 BUFFER_LIMIT = 400_000
@@ -55,19 +68,6 @@ def atomic_json(path, document):
         stream.flush()
         os.fsync(stream.fileno())
     os.replace(temporary, path)
-
-
-@contextmanager
-def file_lock(path):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
-    with os.fdopen(fd, "a+") as stream:
-        fcntl.flock(stream, fcntl.LOCK_EX)
-        try:
-            yield
-        finally:
-            fcntl.flock(stream, fcntl.LOCK_UN)
 
 
 class ProviderStore:
@@ -116,6 +116,8 @@ def process_tree(roots):
     """roots plus alle Nachfahren laut ps. Fuer den Session-Kill: obsidian-mcp und
     whatsapp-mcp ignorieren SIGHUP und blieben sonst als Waisen zurueck (18.09.2026:
     100 + 72 Stueck gefunden)."""
+    if IS_WINDOWS:
+        return set(roots)
     try:
         listed = subprocess.run(["ps", "-eo", "pid=,ppid="], capture_output=True, text=True, timeout=5)
     except (OSError, subprocess.SubprocessError):
@@ -138,6 +140,17 @@ def process_tree(roots):
 def terminate_tree(pids, grace=2.0, sleep=time.sleep):
     """SIGTERM an alle pids, nach grace Sekunden SIGKILL an Ueberlebende. Gibt die
     Ueberlebenden nach SIGKILL zurueck (normalerweise leer)."""
+    if IS_WINDOWS:
+        failed = set()
+        for pid in pids:
+            try:
+                result = subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
+                                        capture_output=True, timeout=max(grace, 5))
+                if result.returncode != 0 and pid_alive(pid):
+                    failed.add(pid)
+            except (OSError, subprocess.SubprocessError):
+                failed.add(pid)
+        return failed
     alive = set()
     for pid in pids:
         try:
@@ -193,6 +206,8 @@ def terminal_launch(workdir, project_dir, provider, shortform=False, resolver=sh
                 raise ValueError("Ungültige Claude-Session-ID")
             args += ["--resume", sid]
         return Launch(tuple(args), cwd, env, provider)
+    if IS_WINDOWS:
+        raise RuntimeError(WINDOWS_CODEX_UNAVAILABLE)
     if identity.get("provider", "codex") != "codex":
         raise ValueError("Codex-Metadaten gehören zu einem anderen Anbieter")
     if identity.get("tabId") and identity["tabId"] != session_name(workdir, provider, shortform):
@@ -235,6 +250,7 @@ class TerminalSession:
         self.provider = provider
         self.lock = threading.RLock()
         self.fd = self.pid = None
+        self.wproc = None  # Windows: winpty.PtyProcess
         self.buf = b""
         self.subs = []
         self.alive = self.tmux = False
@@ -273,18 +289,26 @@ class TerminalSession:
 
     def write(self, data):
         with self.lock:
-            if self.fd is None or not self.alive:
+            if not self.alive or (self.fd is None and self.wproc is None):
                 return False
             try:
-                os.write(self.fd, data)
+                if self.wproc is not None:
+                    self.wproc.write(data.decode("utf-8", "replace"))
+                else:
+                    os.write(self.fd, data)
                 return True
-            except OSError:
+            except (OSError, EOFError):
                 return False
 
     def resize(self, cols=120, rows=32):
         cols, rows = max(20, min(500, int(cols))), max(5, min(200, int(rows)))
         with self.lock:
-            if self.fd is not None:
+            if self.wproc is not None:
+                try:
+                    self.wproc.setwinsize(rows, cols)
+                except (OSError, EOFError):
+                    pass
+            elif self.fd is not None:
                 try:
                     fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
                 except OSError:
@@ -292,8 +316,8 @@ class TerminalSession:
 
     def stop_attach(self):
         with self.lock:
-            pid = self.pid
-            self.pid = self.fd = None
+            pid, wproc = self.pid, self.wproc
+            self.pid = self.fd = self.wproc = None
             self.alive = False
             self.generation += 1
             for subscriber in list(self.subs):
@@ -301,11 +325,45 @@ class TerminalSession:
                     subscriber.put_nowait(None)
                 except queue.Full:
                     pass
-        if pid:
+        if wproc is not None:
+            try:
+                wproc.close(force=True)
+            except (OSError, EOFError):
+                pass
+        elif pid:
             try:
                 os.kill(pid, signal.SIGTERM)
             except ProcessLookupError:
                 pass
+
+    def reader_windows(self, proc, generation):
+        try:
+            while True:
+                try:
+                    chunk = proc.read(65536)  # str: ConPTY liefert Text
+                except (EOFError, ConnectionAbortedError, OSError):
+                    break
+                if not chunk:
+                    break
+                with self.lock:
+                    if generation != self.generation:
+                        break
+                    self.append(chunk.encode("utf-8", "replace") if isinstance(chunk, str) else chunk)
+        finally:
+            try:
+                proc.close(force=True)
+            except (OSError, EOFError):
+                pass
+            with self.lock:
+                if generation == self.generation:
+                    self.alive = False
+                    self.fd = self.pid = self.wproc = None
+                    self.exit_code = getattr(proc, "exitstatus", None)
+                    for subscriber in list(self.subs):
+                        try:
+                            subscriber.put_nowait(None)
+                        except queue.Full:
+                            pass
 
     def reader(self, fd, pid, generation):
         try:
@@ -377,7 +435,7 @@ class TerminalManager:
                 rid, role = command[ri + 1], command[ai + 1]
                 extra = [arg for index, arg in enumerate(command) if index not in (0, ai, ai + 1, ri, ri + 1)]
                 command = [sys.executable, str(Path(__file__).with_name("cutter_claude_resume.py")), command[0], role, rid, *extra]
-            tmux = shutil.which("tmux")
+            tmux = None if IS_WINDOWS else shutil.which("tmux")
             name = session_name(self.store.workdir, provider, self.shortform)
             use_tmux = False
             actual_profile = self.profile
@@ -402,15 +460,27 @@ class TerminalManager:
                         actual_profile = recorded if recorded in ("shortform-cutting", "video-cutter", "broll-ersteller") else None
                     use_tmux = True
             argv = [tmux, "attach-session", "-t", "=" + name] if use_tmux else command
-            pid, fd = pty.fork()
-            if pid == 0:
+            proc = fd = pid = None
+            if IS_WINDOWS:
+                if winpty is None:
+                    raise RuntimeError("pywinpty fehlt. Installiere es mit: python -m pip install pywinpty")
                 try:
-                    os.chdir(launch.cwd)
-                    os.execvpe(argv[0], argv, launch.env)
+                    proc = winpty.PtyProcess.spawn(argv, cwd=launch.cwd, env=launch.env,
+                                                   dimensions=(max(5, min(200, int(rows))),
+                                                               max(20, min(500, int(cols)))))
                 except Exception as error:
-                    os.write(2, ("\r\nTerminalstart fehlgeschlagen: " + str(error) + "\r\n").encode())
-                    os._exit(1)
-            session.fd, session.pid = fd, pid
+                    raise RuntimeError("Terminalstart fehlgeschlagen: " + str(error)) from error
+                session.wproc, session.pid, session.fd = proc, proc.pid, None
+            else:
+                pid, fd = pty.fork()
+                if pid == 0:
+                    try:
+                        os.chdir(launch.cwd)
+                        os.execvpe(argv[0], argv, launch.env)
+                    except Exception as error:
+                        os.write(2, ("\r\nTerminalstart fehlgeschlagen: " + str(error) + "\r\n").encode())
+                        os._exit(1)
+                session.fd, session.pid = fd, pid
             session.profile = actual_profile
             atomic_json(self.store.workdir / ("cutter_terminal_role_" + provider + ".json"),
                         {"profile": actual_profile, "session": name, "provider": provider,
@@ -419,7 +489,10 @@ class TerminalManager:
             session.generation += 1
             generation = session.generation
             session.resize(cols, rows)
-            threading.Thread(target=session.reader, args=(fd, pid, generation), daemon=True).start()
+            if IS_WINDOWS:
+                threading.Thread(target=session.reader_windows, args=(proc, generation), daemon=True).start()
+            else:
+                threading.Thread(target=session.reader, args=(fd, pid, generation), daemon=True).start()
             return session
 
     def reconnect(self, provider):
@@ -431,7 +504,7 @@ class TerminalManager:
         with self.start_lock:
             session = self.session(provider)
             session.stop_attach()
-            tmux = shutil.which("tmux")
+            tmux = None if IS_WINDOWS else shutil.which("tmux")
             if tmux and session.tmux:
                 subprocess.run([tmux, "kill-session", "-t", "=" + session_name(self.store.workdir, provider, self.shortform)], capture_output=True, timeout=5)
             self.store.fresh(provider)
@@ -443,7 +516,7 @@ class TerminalManager:
 
     def tmux_info(self, provider):
         """(existiert, letzte Aktivitaet als Epoch, Client haengt) der tmux-Session."""
-        tmux = shutil.which("tmux")
+        tmux = None if IS_WINDOWS else shutil.which("tmux")
         if not tmux:
             return False, None, False
         name = session_name(self.store.workdir, provider, self.shortform)
@@ -485,7 +558,7 @@ class TerminalManager:
         return sum(len(session.subs) for session in self.sessions.values())
 
     def pane_pids(self, provider):
-        tmux = shutil.which("tmux")
+        tmux = None if IS_WINDOWS else shutil.which("tmux")
         if not tmux:
             return []
         name = session_name(self.store.workdir, provider, self.shortform)

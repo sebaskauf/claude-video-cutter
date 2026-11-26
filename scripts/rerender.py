@@ -662,11 +662,15 @@ def render_segments(segs, src, out_mp4, mode, broll, workdir):
             # — bis zur Klaerung bleibt hier libx264.
             venc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                     "-pix_fmt", "yuv420p"]
-        else:
+        elif sys.platform == "darwin":
             # HARDWARE-ENCODER (15.08.): 3-5x schneller; nur noch fuer den
             # alten concat-Normal-Pfad ohne Tonketten.
             venc = ["-c:v", "h264_videotoolbox", "-b:v", "10M",
                     "-profile:v", "high", "-pix_fmt", "yuv420p"]
+        else:
+            # Windows/Linux: kein VideoToolbox -> Software-Encoder.
+            venc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                    "-pix_fmt", "yuv420p"]
     elif mode == "max":
         # Master-Qualitaet fuer den Upload. Dieser Schritt ist nur ein
         # ZWISCHENprodukt (der Sync-Pass encodiert danach nochmal), deshalb hier
@@ -678,7 +682,9 @@ def render_segments(segs, src, out_mp4, mode, broll, workdir):
         venc = ["-c:v", "libx264", "-preset", "fast", "-crf", "13", "-pix_fmt", "yuv420p"]
     else:
         vf_extra = ""
-        venc = ["-c:v", "hevc_videotoolbox", "-q:v", "55", "-tag:v", "hvc1", "-pix_fmt", "yuv420p"]
+        venc = (["-c:v", "hevc_videotoolbox", "-q:v", "55", "-tag:v", "hvc1", "-pix_fmt", "yuv420p"]
+                if sys.platform == "darwin"
+                else ["-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p"])
     abr = "320k" if mode == "max" else "192k"
 
     # --- Renderpfad-Wahl (15.08.): IMMER der Split-Pfad, wenn die frame-
@@ -718,7 +724,7 @@ def render_segments(segs, src, out_mp4, mode, broll, workdir):
             bf = os.path.join(tmp, f"b{bi//BATCH:03d}.mp4")
             run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-filter_complex", fc,
                  "-map", "[v]", "-map", "[a]", *venc, "-c:a", "aac", "-b:a", abr,
-                 "-ar", "48000", "-r", f"{FPS:g}", "-vsync", "cfr", bf])
+                 "-ar", "48000", "-r", f"{FPS:g}", "-fps_mode", "cfr", bf])
             batches.append(bf)
             print(f"[rerender]   Batch {bi//BATCH+1}/{(len(pairs)+BATCH-1)//BATCH}", flush=True)
         base = os.path.join(tmp, "base.mp4")

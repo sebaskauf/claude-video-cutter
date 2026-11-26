@@ -429,7 +429,7 @@ if entries:
     cap_layer = CACHE.render("captions", {"captions": caps, "style": CAP_STYLE,
                                           "body": [body_t0, body_t1], "duration": dur_total},
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", cap_concat,
-         "-vsync", "vfr", "-c:v", "png", cap_layer])
+         "-fps_mode", "vfr", "-c:v", "png", cap_layer])
 print(f"[rebuild_sf] Captions: {len(entries)} Zustaende", flush=True)
 
 # --- 4) Statische Assets (Hook + Titel + Pill) -----------------------------
@@ -551,4 +551,5 @@ RUNTIME.stage("mux", 1, 1)
 print(f"[rebuild_sf] FERTIG: {os.path.basename(proxy)} ({dur_total:.2f}s, "
       f"{FPS} fps) in {time.time()-_T0:.0f}s Renderzeit", flush=True)
 if EXPORT and not JOB_DIR:
-    subprocess.run(["open", "-R", proxy], check=False)
+    from cutter_platform import open_path
+    open_path(proxy, reveal=True)

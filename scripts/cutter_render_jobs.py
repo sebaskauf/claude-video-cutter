@@ -6,8 +6,6 @@ responsible for reading inputs. Existing project media are never removed.
 from __future__ import annotations
 
 from collections import deque
-from contextlib import contextmanager
-import fcntl
 import hashlib
 import json
 import os
@@ -19,6 +17,8 @@ import sys
 import threading
 import time
 import uuid
+
+from cutter_platform import detached_process_options, file_lock
 
 HERE = Path(__file__).resolve().parent
 MONTHS = ("", "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
@@ -42,18 +42,6 @@ def atomic_json(path, value):
         stream.flush()
         os.fsync(stream.fileno())
     os.replace(temporary, path)
-
-
-@contextmanager
-def file_lock(path, blocking=True):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+") as stream:
-        fcntl.flock(stream.fileno(), fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
-        try:
-            yield stream
-        finally:
-            fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
 def digest(value):
@@ -194,7 +182,7 @@ def enqueue(workdir, src, mode="export", snapshot=None):
             with (directory / "launcher.log").open("ab") as output:
                 child = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--run", str(directory)],
                                          stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT,
-                                         cwd=str(HERE.parent), start_new_session=True, close_fds=True)
+                                         cwd=str(HERE.parent), close_fds=True, **detached_process_options())
             # Reap while this server is alive, without making job ownership
             # depend on the server or retaining a Popen object in API state.
             threading.Thread(target=child.wait, name="render-reaper-" + job_id[:8], daemon=True).start()
@@ -261,12 +249,12 @@ class ArtifactCache:
 
 def run_ffmpeg(command, label, runtime=None, frames=0):
     command = list(command)
-    if Path(command[0]).name == "ffmpeg":
+    if Path(command[0]).stem.lower() == "ffmpeg":
         command[1:1] = ["-nostats", "-progress", "pipe:1", "-stats_period", "1"]
     tail = deque(maxlen=30)
     progress = {}
     proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, bufsize=1)
+                            text=True, encoding="utf-8", errors="replace", bufsize=1)
     try:
         for line in proc.stdout:
             key, separator, value = line.strip().partition("=")

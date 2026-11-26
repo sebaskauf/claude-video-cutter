@@ -33,9 +33,10 @@ python3.12 --version || py -3.12 --version || echo "PYTHON 3.12 FEHLT"
   `Activate.ps1` wird von der Execution Policy geblockt — deshalb nie
   aktivieren, immer direkt `.venv312/Scripts/python` aufrufen. Erwartung
   ehrlich setzen: Final-Render läuft über libx264 statt Apple-Hardware und
-  dauert spürbar länger. Der Cutter wurde auf macOS gebaut, der
-  Windows-Support ist frisch — bei Auffälligkeiten bitte in der Community
-  melden.
+  dauert spürbar länger. Im Cockpit-Terminal läuft Claude (ConPTY über
+  `pywinpty`, kommt mit `requirements.txt`), Codex dort nur auf macOS/Linux.
+  Der Cutter wurde auf macOS gebaut — bei Auffälligkeiten bitte in der
+  Community melden.
 - **Linux:** ungetestet, ehrlich sagen und nur auf ausdrücklichen Wunsch
   fortfahren.
 
