@@ -21,7 +21,11 @@ unsichtbar und können nicht geschnitten werden — deshalb ist diese Phase heil
 ```bash
 cd {{CUTTER_DIR}}
 .venv312/bin/python -c "import numpy, soundfile, faster_whisper" 2>/dev/null || echo "VENV KAPUTT"
+.venv312/bin/python -c "import av, sys; sys.exit(int(av.__version__.split('.')[0]) >= 19)" || echo "PYAV ZU NEU"
 ```
+Falls PYAV ZU NEU: `.venv312/bin/pip install av==18.0.0` (PyAV 19 bricht
+faster-whisper 1.2.1 → die QA in Phase C stürzt sonst erst Stunden später ab).
+
 Falls VENV KAPUTT (passiert bei Homebrew-Python-Upgrades):
 ```bash
 uv venv --python 3.12 .venv312 2>/dev/null || python3.12 -m venv .venv312
@@ -37,10 +41,20 @@ späteren Läufe brauchen die Langvideo-Regeln (siehe Skill video-cut-pipeline).
 
 ## Schritt 2: Audio-Extrakte (immer BEIDE)
 ```bash
-ffmpeg -y -loglevel error -i "<VIDEO>" -vn -ac 1 -ar 16000 -c:a pcm_s16le work/<name>/audio16k.wav
-ffmpeg -y -loglevel error -i "<VIDEO>" -vn -ac 1 -ar 48000 -c:a pcm_s16le work/<name>/audio48k.wav
+ffprobe -v error -show_entries stream=codec_type,start_time -of csv=p=0 "<VIDEO>"
+ffmpeg -y -loglevel error -i "<VIDEO>" -vn -af "aresample=async=1:first_pts=0" -ac 1 -ar 16000 -c:a pcm_s16le work/<name>/audio16k.wav
+ffmpeg -y -loglevel error -i "<VIDEO>" -vn -af "aresample=async=1:first_pts=0" -ac 1 -ar 48000 -c:a pcm_s16le work/<name>/audio48k.wav
 ```
 16k = für ASR. 48k = für den sample-genauen Schnitt-Solver. Nie nur eins.
+
+WARUM `aresample=async=1:first_pts=0` (PFLICHT): Viele Aufnahmen (QuickTime,
+Windows-Kamera-App) starten den Ton nicht bei 0, sondern bei `audio start_time`
+(z. B. 0.247 s). Ohne den Filter wirft ffmpeg diesen Vorlauf beim WAV-Extrakt
+weg. Transkript und Solver leben dann auf der WAV-Achse, der Renderer schneidet
+aber auf der Video-Achse: JEDER Schnitt sitzt um `start_time` zu früh, Wortenden
+werden abgeschnitten. Der Filter füllt den Vorlauf mit Stille, damit WAV-Zeit ==
+Video-Zeit. Gegenprobe: WAV-Dauer ≈ `audio start_time + audio duration` der
+Quelle (Abweichung < 0,1 s; das Cockpit prüft genau das beim Start).
 
 ## Schritt 3: Verbatim-Transkription
 ```bash

@@ -10,6 +10,7 @@ import sys
 import time
 import tomllib
 import uuid
+from cutter_platform import IS_WINDOWS, detached_process_options, pid_alive
 from cutter_provider import atomic_json, file_lock, provider_name, read_json, session_name
 
 
@@ -47,6 +48,9 @@ def process_group_alive(directory, doc):
     pgid = launch.get("processGroup") or doc.get("pid")
     if not pgid:
         return None  # Legacy queued jobs have no reliable owner identity.
+    if IS_WINDOWS:
+        # Keine Prozessgruppen-Signale auf Windows; der Launcher-Prozess zaehlt.
+        return pid_alive(pgid)
     try:
         os.killpg(int(pgid), 0)
         return True
@@ -135,7 +139,7 @@ def enqueue(workdir, project_dir, provider, text=None, popen=subprocess.Popen, r
             with open(directory / "launcher.log", "ab") as log:
                 child = popen([sys.executable, str(Path(__file__).resolve()), "--run", str(directory)],
                               stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                              cwd=doc["cwd"], env=env, start_new_session=True)
+                              cwd=doc["cwd"], env=env, **detached_process_options())
             atomic_json(directory / "launch.json", {"launcherPid": child.pid, "processGroup": child.pid,
                                                     "createdAt": time.time()})
             return dict(doc, launcherPid=child.pid, duplicate=False)

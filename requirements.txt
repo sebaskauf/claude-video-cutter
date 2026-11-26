@@ -4,6 +4,9 @@ soundfile==0.14.0
 requests==2.34.2
 rapidfuzz==3.14.5
 faster-whisper==1.2.1
+# PyAV pinnen: ab 19.x fehlt av.open(metadata_errors=...), das faster-whisper 1.2.1
+# aufruft -> QA stuerzt ab. 18.0.0 = Produktionsstand (macOS + Windows-Wheels).
+av==18.0.0
 
 # Windows-Terminal (ConPTY) — nur auf Windows installiert
 pywinpty>=3.0.5; sys_platform == "win32"

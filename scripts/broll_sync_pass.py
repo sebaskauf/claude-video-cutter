@@ -627,7 +627,7 @@ def main():
             _jc = any(float(s.get("jcut", 0) or 0) > 1e-3 for s in _segs)
         except Exception:
             pass
-        if _jc:
+        if _jc or sys.platform != "darwin":  # VideoToolbox gibt es nur auf macOS
             venc = ["-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p"]
         else:
             venc = ["-c:v", "h264_videotoolbox", "-b:v", "10M",
@@ -645,9 +645,11 @@ def main():
         venc = ["-c:v", "libx264", "-preset", "slow", "-crf", "14",
                 "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p",
                 "-x264-params", "ref=4:bframes=3:rc-lookahead=60"]
-    else:
+    elif sys.platform == "darwin":
         venc = ["-c:v", "hevc_videotoolbox", "-q:v", "60", "-tag:v", "hvc1",
                 "-pix_fmt", "yuv420p"]
+    else:
+        venc = ["-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p"]
     print(f"[sync] Render Composite ({mode}, {W}x{H}, {len(used)} Quellen, "
           f"PIP D={D}px @ {px},{py}) ...", flush=True)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", base_mp4]

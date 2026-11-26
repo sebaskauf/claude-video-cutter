@@ -13,11 +13,10 @@ from cutter_provider import TerminalManager, TerminalHandlerMixin, provider_name
 from cutter_broll_jobs import submit_marker
 from cutter_broll_jobs import enqueue as enqueue_broll
 from broll_auftrag import freeze_for_job as freeze_broll_job
-import fcntl
+from cutter_platform import IS_WINDOWS, open_path, port_in_use_hint
 from fractions import Fraction
 import json
 import os
-import pty
 import queue
 import re
 import shlex
@@ -26,7 +25,6 @@ import signal
 import struct
 import subprocess
 import sys
-import termios
 import threading
 import time
 import sf_project
@@ -55,8 +53,8 @@ for _p in ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin",
            os.path.join(_HOME, ".npm-global/bin"),
            os.path.join(_HOME, ".local/bin"),
            os.path.join(_HOME, "bin")):
-    if os.path.isdir(_p) and _p not in os.environ.get("PATH", "").split(":"):
-        os.environ["PATH"] = _p + ":" + os.environ.get("PATH", "")
+    if os.path.isdir(_p) and _p not in os.environ.get("PATH", "").split(os.pathsep):
+        os.environ["PATH"] = _p + os.pathsep + os.environ.get("PATH", "")
 
 
 def tool_health():
@@ -922,9 +920,8 @@ class Handler(TerminalHandlerMixin, BaseHTTPRequestHandler):
             return self._send_json({"error": "Dieser Export ist noch nicht fertig"}, HTTPStatus.CONFLICT)
         if request.get("action") not in ("open", "finder"):
             return self._send_json({"error": "Unbekannte Aktion"}, HTTPStatus.BAD_REQUEST)
-        args = ["open"] + (["-R"] if request["action"] == "finder" else []) + [path]
-        result = subprocess.run(args, capture_output=True, text=True)
-        return self._send_json({"ok": result.returncode == 0, "file": path})
+        ok = open_path(path, reveal=request["action"] == "finder")
+        return self._send_json({"ok": ok, "file": path})
 
     def start_sf_render(self, mode, request=None):
         import cutter_render_jobs
@@ -2011,7 +2008,9 @@ def main():
     # Prozess per lsof) haengt der Port kurz im TIME_WAIT — ohne SO_REUSEADDR
     # scheitert der neue Bind mit "Address already in use" und der CUTTER-Tab
     # zeigt nur "cockpit.log pruefen". Mit Reuse bindet der Neustart sofort.
-    ThreadingHTTPServer.allow_reuse_address = True
+    # Windows: SO_REUSEADDR erlaubt dort einen ZWEITEN Server auf demselben,
+    # aktiv lauschenden Port (statt nur TIME_WAIT zu ueberbruecken) -> aus.
+    ThreadingHTTPServer.allow_reuse_address = not IS_WINDOWS
     # MEDIA-LISTENER auf eigenem Port (14.08.): Chromium deckelt Verbindungen
     # pro (Schema,Host,Port) auf 6. Haupt-Port traegt 4 Video-Elemente +
     # B-Roll-Layer + permanenten Terminal-SSE-Stream = Budget voll; jeder
@@ -2036,7 +2035,7 @@ def main():
         # Port noch echt belegt (anderer laufender Cockpit-Prozess) — klare
         # Ansage statt Traceback, damit der Launcher-Fehler verstaendlich ist.
         print("[cockpit] FEHLER: Port %d belegt (%s). Laeuft schon ein Cockpit? "
-              "Alten Prozess beenden: lsof -ti :%d | xargs kill" % (port, e, port))
+              "Alten Prozess beenden: %s" % (port, e, port_in_use_hint(port)))
         sys.exit(3)
     server.daemon_threads = True
     url = "http://127.0.0.1:%d/" % port

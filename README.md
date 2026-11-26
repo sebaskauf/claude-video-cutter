@@ -1,12 +1,14 @@
 # Claude Video-Cutter
 
-> **Produktionsstand vom 23.09.2026.** Cockpit und benötigte Runtime-Dateien
-> wurden aus dem aktuellen lokalen Produktionssystem übernommen. Nach dem
-> Update die Abhängigkeiten aus `requirements.txt` erneut installieren.
-> Dieser Stand ist macOS-basiert. Die ältere Windows-Portierung wurde beim
-> Produktionsabgleich nicht erneut angewendet; Windows ist in diesem Stand
-> nicht unterstützt. Optionale Codex- und B-Roll-Funktionen setzen das
-> entsprechende zusätzliche Agenten-/Profil-Setup voraus.
+> **Stand 06.11.2026: Windows läuft wieder.** Der Produktionsabgleich vom
+> 23.09. hatte den Windows-Zweig überschrieben (Cockpit startete nicht:
+> `No module named 'fcntl'`). Jetzt wieder drin: Cockpit-Terminal über ConPTY,
+> `-fps_mode` statt `-vsync` (ffmpeg 8+), Software-Encoder statt VideoToolbox,
+> QA-Temp-Datei-Fix, PyAV gepinnt, Ton-Startversatz beim WAV-Extrakt.
+> **Nach dem Update:** `pip install -r requirements.txt` erneut ausführen
+> (pinnt `av==18.0.0`, installiert auf Windows `pywinpty`). Danke an Kilian
+> für den Testlauf. Codex im Cockpit-Terminal gibt es nur auf macOS/Linux;
+> optionale B-Roll-Funktionen setzen das zusätzliche Agenten-Setup voraus.
 
 Ein Claude-Code-Agent, der lange Talking-Head- und Tutorial-Videos (20-90 Min,
 deutsch) end-to-end schneidet: Verbatim-Transkription, redaktionelle
@@ -46,11 +48,10 @@ verspricht dir hier niemand.
 
 ## Voraussetzungen
 
-- **macOS** (dort entwickelt und getestet) **oder Windows** (voll
-  eingebaut inkl. Terminal im Cockpit via ConPTY — frisch portiert, von
-  Windows-Usern zu verifizieren; Feedback willkommen)
+- **macOS** (dort entwickelt und getestet) **oder Windows 10/11** (inkl.
+  Terminal im Cockpit via ConPTY; Feedback aus der Community willkommen)
 - **Claude Code** (Abo, [claude.com/claude-code](https://claude.com/claude-code))
-- **ffmpeg** (macOS: `brew install ffmpeg` · Windows: `winget install ffmpeg`)
+- **ffmpeg 5.1 oder neuer** (macOS: `brew install ffmpeg` · Windows: `winget install ffmpeg`)
 - **Python 3.12** (macOS: `brew install python@3.12` · Windows: `winget install Python.Python.3.12`)
 - **AssemblyAI-Account** (kostenlos, siehe Kosten)
 
@@ -144,9 +145,12 @@ scripts/cockpit/               Das Cut-Cockpit (Browser-UI, self-contained)
 ## Grenzen (ehrlich)
 
 - Optimiert für **deutsche** Talking-Head-/Tutorial-Videos
-- **macOS-first** — der Windows-Pfad (inkl. ConPTY-Terminal, Software-Encoding
-  beim Final-Render) ist komplett eingebaut, aber noch nicht auf echter
-  Windows-Hardware verifiziert. Linux ungetestet
+- **macOS-first** — der Windows-Pfad (ConPTY-Terminal, Software-Encoding
+  beim Render) ist eingebaut und per Regressionstest abgesichert
+  (`tests/test_windows_compat.py`, simuliert Windows auf macOS). Der Schnitt
+  lief bei einem Community-Mitglied auf Windows 11; das Cockpit-Terminal unter
+  echtem Windows ist noch zu bestätigen. Codex im Cockpit nur macOS/Linux.
+  Linux ungetestet
 - Semantische Dopplungen ("dasselbe anders formuliert") findet kein System
   der Welt zu 100% — dafür gibt es die Review-Liste und das Cockpit
 - Der Agent braucht Claude Code mit einem Modell auf Opus-Niveau für die

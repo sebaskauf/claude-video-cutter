@@ -93,7 +93,7 @@ def encode(src, dst, gop, extra_audio, max_side=None, hwaccel=None, crf=23):
     cmd = ["ffmpeg", "-hide_banner", "-y"] + input_args + ["-i", src,
            "-c:v", "libx264", "-g", str(gop), "-bf", "0",
            "-crf", str(crf), "-preset", "veryfast", "-tune", "fastdecode",
-           "-r", "30", "-vsync", "cfr"] + extra_audio + \
+           "-r", "30", "-fps_mode", "cfr"] + extra_audio + \
           ["-movflags", "+faststart", "-f", "mp4", part]
     if hwaccel == "videotoolbox":
         cmd[cmd.index("-c:v"):cmd.index("-c:v")] = ["-vf", videotoolbox_filters(src, max_side)]

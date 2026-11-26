@@ -52,13 +52,21 @@ def main():
     model = WhisperModel("large-v3", device="cpu", compute_type="int8", cpu_threads=8)
 
     def hear(clip):
+        # Datei VOR dem Schreiben/Transkribieren schliessen und erst danach
+        # loeschen: Windows sperrt offene Dateien (WinError 32 beim unlink).
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
-            sf.write(f.name, clip.astype(np.float32), sr)
-            segs, _ = model.transcribe(f.name, language="de", beam_size=1,
+            path = f.name
+        try:
+            sf.write(path, clip.astype(np.float32), sr)
+            segs, _ = model.transcribe(path, language="de", beam_size=1,
                                        condition_on_previous_text=False,
                                        no_repeat_ngram_size=3)
-            heard = " ".join(s.text for s in segs).strip()
-            os.unlink(f.name)
+            heard = " ".join(s.text for s in segs).strip()  # Generator hier verbraucht
+        finally:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
         return heard
 
     # Checkpoint-Resume: bei Kill geht kein Fortschritt mehr verloren (13.07.)
