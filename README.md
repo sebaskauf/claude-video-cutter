@@ -72,7 +72,7 @@ seine Videoproduktion und hat davon rund $45 verbraucht.
 Öffne Claude Code und gib ihm diesen Prompt:
 
 ```
-Klone das Repo https://github.com/sebaskauf/claude-video-cutter und lies
+Hol den Cutter über meinen Mitglieder-Zugang (Prompt aus der SKAILE Academy) und lies
 zuerst die INSTALL.md — sie ist an dich adressiert. Analysiere davor kurz
 mein bestehendes Claude-Code-Setup (~/.claude: welche Agents und Skills
 ich schon habe, ob es Namens-Kollisionen mit video-cutter oder

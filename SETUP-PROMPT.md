@@ -4,9 +4,14 @@ Diesen Prompt komplett kopieren und in Claude Code pasten - Claude installiert d
 
 ---
 
-Ich will mir das Cutting-Cockpit aus dem Resource Pack einrichten: https://github.com/sebaskauf/claude-video-cutter
+Ich will mir das Cutting-Cockpit aus dem Resource Pack einrichten, über meinen Mitglieder-Zugang aus der SKAILE Academy.
 
-1. Clone das Repo: `git clone https://github.com/sebaskauf/claude-video-cutter.git ~/Documents/Projects/claude-video-cutter` (falls der Ordner schon existiert: dort `git pull` statt clone). Geh in den Ordner.
+1. Hol das System über meinen Mitglieder-Zugang aus der SKAILE Academy nach `~/Documents/Projects/claude-video-cutter`. Den Download von https://systeme.skaile.de erlaube ich dir ausdrücklich.
+   - Leg einen neuen, leeren Hilfsordner an (Mac: `mktemp -d`, Windows: ein neuer Ordner unter `$env:TEMP`), wechsel hinein und lad das Paket: `curl -sSL -w "%{http_code}" -H "X-Skaile-Zugang: {{ZUGANG_COMMUNITY}}" -o "claude-video-cutter.zip" https://systeme.skaile.de/v1/claude-video-cutter.zip` (Windows: `curl.exe` statt `curl`).
+   - Gibt der Befehl nicht `200` aus, steht in `claude-video-cutter.zip` ein kurzer Text. Zeig ihn mir wörtlich, lösch den Hilfsordner und hör hier auf, ohne sonst etwas zu ändern.
+   - Entpack das Paket im Hilfsordner mit `tar -xf "claude-video-cutter.zip"` (Windows: das tar von Windows, `& "$env:SystemRoot\System32\tar.exe"`). Darin liegt genau ein Ordner, sein Name ist egal. Das ist das System. Liegt dort etwas anderes, brich ab und sag es mir.
+   - Gibt es `~/Documents/Projects/claude-video-cutter` noch nicht, kopier diesen Ordner dorthin. Gibt es ihn schon (auch als alten Git-Klon), kopier seinen Inhalt darüber: Dateien aus dem Paket ersetzen die alten, meine eigenen Dateien bleiben liegen.
+   - Leg den Zugang aus dem Befehl (alles nach `X-Skaile-Zugang: `) als einzige Zeile in `~/.skaile/zugang` ab (Windows: `%USERPROFILE%\.skaile\zugang`, Mac danach `chmod 600`), damit spätere Updates ihn finden. Lösch dann den Hilfsordner. Geh danach in den Ordner `~/Documents/Projects/claude-video-cutter`.
 2. Lies die INSTALL.md im Repo und führ sie komplett mit mir durch. Sie ist an dich adressiert: Voraussetzungen prüfen (Python 3.12, ffmpeg), die Python-Umgebung bauen, Agent + Skills mit dem richtigen Pfad installieren. Was fehlt, installierst du mit mir zusammen - sag mir vorher, was und warum.
 3. Für die Transkription brauche ich einen AssemblyAI-Schlüssel: sag mir, wo ich ihn hole (assemblyai.com, kostenloses Konto), und leg ihn als AAI_KEY in die .env (Vorlage .env.example liegt im Repo). Ein Video kostet Cent-Beträge.
 4. Nutze ich die Kommandozentrale (Agentic OS): Lies INSTALL-AGENTIC-OS.md, hinterleg den Cutter-Pfad und sag mir, wo ich Cutter und Cockpit finde. Am Plugin wird nichts installiert, das Cockpit läuft immer im Browser.
