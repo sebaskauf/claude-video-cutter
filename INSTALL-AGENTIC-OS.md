@@ -1,62 +1,49 @@
-# INSTALL-AGENTIC-OS.md — CUTTER-Tab im Agentic OS einrichten
+# INSTALL-AGENTIC-OS.md: Video-Cutter und Agentic OS
 
-> **An Claude:** Diese Datei ist an dich adressiert und setzt voraus, dass du
-> die INSTALL.md bereits komplett durchlaufen hast (venv, Agent, Skills,
-> AssemblyAI). Dein User nutzt das Agentic OS Obsidian-Plugin
-> (https://github.com/sebaskauf/agentic-os) und will das Cut-Cockpit als
-> eigenen CUTTER-Tab direkt im OS — so wie bei Sebastian.
+> **An Claude:** Diese Datei ist an dich adressiert. Lies sie ganz, bevor du
+> etwas tust. Kurz: Am Agentic-OS-Plugin wird nichts geladen, gebaut,
+> kopiert oder ersetzt. Das Cut-Cockpit läuft immer im Browser.
 
-## Schritt 1: Installierte Plugin-Version finden
+## Was gilt
 
-Frag deinen User, in welchem Obsidian-Vault das Agentic OS läuft, oder such es:
+- **Kommandozentrale (aktuelle Fassung, Kennung `agentic-os-claude`).** Sie
+  hat keinen CUTTER-Reiter. Das Cut-Cockpit öffnet sich im Browser auf
+  `127.0.0.1:8766`. Den Agenten `video-cutter` startet dein User dort über
+  „Neuer Chat“, Gruppe „Agenten“.
+- **Alte Terminal-Fassung (Kennung `agentic-os`).** Sie wird nicht mehr
+  ausgeliefert. Lade sie nicht, bau sie nicht aus dem Quellcode und ersetz
+  keine Datei in `.obsidian/plugins/agentic-os/` oder
+  `.obsidian/plugins/agentic-os-claude/`. Hat dein User sie noch, zeigt ihr
+  eingebauter CUTTER-Reiter den Cutter nach Schritt 1. Empfiehl ihm trotzdem
+  den Umstieg auf die Kommandozentrale (Prompt aus „System 2: Dein Agentic OS“
+  bzw. „Phase 4 · 3. Deine Kommandozentrale“).
+- Lad nichts aus `github.com/sebaskauf/agentic-os/releases` herunter. Diese
+  Datei braucht keinen Download.
 
-```bash
-ls ~/Documents/*/.obsidian/plugins/agentic-os/manifest.json 2>/dev/null
-ls ~/Desktop/*/.obsidian/plugins/agentic-os/manifest.json 2>/dev/null
-cat <VAULT>/.obsidian/plugins/agentic-os/manifest.json
-```
+## Schritt 1: Cutter-Pfad hinterlegen
 
-Notiere die Version. Der CUTTER-Tab ist ab **v0.2.0** enthalten.
-
-## Schritt 2: Auf die neueste Version updaten
-
-1. Öffne https://github.com/sebaskauf/agentic-os/releases und nimm das
-   neueste Release (mindestens v0.2.0).
-2. Lade die Release-Dateien `main.js`, `styles.css`, `manifest.json` für die
-   Plattform deines Users herunter und ersetze damit die gleichnamigen
-   Dateien im Plugin-Ordner des Vaults (vorher Backup der alten Dateien
-   anlegen: `main.js.bak` usw.).
-3. Falls es noch kein v0.2-Release gibt: Sag deinem User ehrlich, dass der
-   OS-Tab noch nicht verfügbar ist — der Browser-Weg aus der INSTALL.md
-   funktioniert identisch (gleiches Cockpit, gleiche URL), und das Update
-   kann später nachgeholt werden.
-
-## Schritt 3: Cutter-Pfad für das Plugin hinterlegen
-
-Der CUTTER-Tab muss wissen, wo dieses Repo liegt. Er liest den Pfad aus
-`~/.claude-video-cutter-path` (eine Zeile, absoluter Pfad):
+Eine Zeile mit dem absoluten Pfad dieses Repos. Das ändert nichts am Plugin
+und schadet keiner Fassung:
 
 ```bash
 echo "$(pwd)" > ~/.claude-video-cutter-path
 cat ~/.claude-video-cutter-path
 ```
 
-(Ohne diese Datei sucht das Plugin an Standard-Orten wie
-`~/claude-video-cutter` und `~/Documents/Projects/claude-video-cutter`.)
+Unter Windows (Git Bash) statt `pwd` den Befehl `pwd -W` nehmen, damit der
+Pfad als `C:/…` drinsteht.
 
-## Schritt 4: Neu laden + verifizieren
+## Schritt 2: Deinem User sagen, wo er was findet
 
-1. Dein User lädt das Plugin neu: Obsidian → Einstellungen →
-   Community-Plugins → Agentic OS aus/an (oder Obsidian neu starten).
-2. Im Agentic OS erscheint oben der Tab **CUTTER**.
-3. Verify gemeinsam: CUTTER-Tab öffnen → wenn gerade kein Cockpit läuft,
-   zeigt er den Projekt-Launcher (leer, solange noch kein Video geschnitten
-   wurde — das ist korrekt). Nach dem ersten Schnitt erscheint dort das
-   Cockpit mit Timeline + CLAUDE-Tab.
+Sag ihm in höchstens drei Sätzen:
 
-## Hinweise
+1. Das Cut-Cockpit öffnet sich nach jedem Schnitt im Browser
+   (`127.0.0.1:8766`), auch wenn er in der Kommandozentrale arbeitet.
+2. Einen Schnitt startet er in der Kommandozentrale über „Neuer Chat“ →
+   Agent `video-cutter`, ohne Kommandozentrale in Claude Code mit
+   „Schneide dieses Video: <Pfad>“.
+3. Nur falls er noch die alte Terminal-Fassung hat: Nach einem Neuladen von
+   Obsidian zeigt ihr CUTTER-Reiter den Cutter. Neue Funktionen kommen nur
+   noch in die Kommandozentrale.
 
-- Der CUTTER-Tab läuft auf **macOS und Windows** (ab Agentic OS v0.2.1;
-  v0.2.0 war macOS-only — dann einfach auf das neueste Release updaten).
-- Cockpit und OS-Tab zeigen dieselbe URL (`127.0.0.1:8766`) — beides
-  gleichzeitig offen ist okay.
+Mehr ist hier nicht zu tun.

@@ -123,5 +123,6 @@ Erkläre deinem User:
 - **Kosten-Gefühl:** Transkription ~$0.21 pro Audio-Stunde vom
   $50-Startguthaben.
 
-Wenn dein User das Agentic OS Obsidian-Plugin nutzt: Weiter mit
-`INSTALL-AGENTIC-OS.md` (CUTTER-Tab direkt im OS).
+Wenn dein User die Kommandozentrale (Agentic OS) nutzt: Weiter mit
+`INSTALL-AGENTIC-OS.md` (Cutter-Pfad hinterlegen, am Plugin wird nichts
+installiert, das Cockpit läuft im Browser).

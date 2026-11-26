@@ -86,25 +86,11 @@ etwas überschreibst. Am Ende zeigst du mir, wie ich mein erstes Video
 schneide und das Cut-Cockpit im Browser auf 127.0.0.1:8766 öffne.
 ```
 
-**Du nutzt das [Agentic OS Obsidian-Plugin](https://github.com/sebaskauf/agentic-os)?**
-Dann nimm stattdessen diesen Prompt — er richtet zusätzlich den CUTTER-Tab
-direkt in deinem Agentic OS ein:
-
-```
-Klone das Repo https://github.com/sebaskauf/claude-video-cutter und lies
-zuerst die INSTALL.md und die INSTALL-AGENTIC-OS.md — beide sind an dich
-adressiert. Analysiere davor kurz mein bestehendes Claude-Code-Setup
-(~/.claude: vorhandene Agents/Skills, mögliche Namens-Kollisionen) UND
-meine Agentic-OS-Installation: Finde den Obsidian-Vault mit dem Plugin
-(.obsidian/plugins/agentic-os), lies die manifest.json und prüfe die
-Version. Richte dann alles komplett ein: Voraussetzungen, Python-Umgebung,
-Agent + Skills global, kostenlose AssemblyAI-Einrichtung mit aktuellen
-Links — und aktualisiere mein Agentic OS auf die neueste Version mit dem
-CUTTER-Tab (Backup der alten Plugin-Dateien anlegen!) und hinterlege den
-Cutter-Pfad, sodass das Cut-Cockpit als eigener Tab in meinem Agentic OS
-läuft. Erkläre mir jeden Schritt kurz, bevor du ihn ausführst, und frag
-nach, bevor du etwas überschreibst.
-```
+**Du nutzt die Kommandozentrale ([Agentic OS](https://github.com/sebaskauf/agentic-os))?**
+Dann nimm den Prompt oben genauso. Einen CUTTER-Reiter gibt es in der
+Kommandozentrale nicht, und am Plugin wird nichts installiert: Das Cockpit
+öffnet sich im Browser, den Agenten `video-cutter` startest du dort über
+„Neuer Chat“. Was Claude dafür tut, steht in `INSTALL-AGENTIC-OS.md`.
 
 ## Benutzung
 
