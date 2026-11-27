@@ -95,17 +95,18 @@ sichtbar), Composite-Preview (Player-Zeit in Sync-Fenster setzen → `#canvasBox
 hat Klasse `pip`). Screenshot ansehen. KEINE Übergabe ohne diese drei Beweise.
 
 ## D4: Übergabe an deinen User (Format einhalten)
-Die Schnitt-Oberfläche ist das Cut-Cockpit im Browser: nenn deinem User den
-localhost-Link aus D3 und öffne ihn (er wechselt dort per "PROJEKT WECHSELN").
-Das gilt auch in der Kommandozentrale (Agentic OS): Sie hat keinen CUTTER-Reiter.
-Nur wer noch die alte Terminal-Fassung mit CUTTER-Tab hat, sieht denselben
-laufenden Server (D3) dort zusätzlich im Tab. Proxy + Review-Liste öffnen: `open work/<name>/proxy.mp4`,
+Die Schnitt-Oberfläche ist das Cut-Cockpit. Arbeitet dein User mit der
+Kommandozentrale (Agentic OS), ist das der **Reiter „Cutter“**: Der laufende
+Server (D3) wird dort automatisch erkannt, dein User muss den Reiter nur öffnen
+(sind beide Cutter angemeldet, oben „Longform“ bzw. „Shortform“ wählen) und
+wechselt dort per "PROJEKT WECHSELN". Ohne Kommandozentrale nenn ihm den
+localhost-Link aus D3 und öffne ihn. Proxy + Review-Liste öffnen: `open work/<name>/proxy.mp4`,
 `open work/<name>/REVIEW-LISTE.md`. Dann melden:
 1. **Zahlen:** Rohlänge → Schnittlänge, Segmente, QA-Bilanz (PASS/Warnungen/Graufälle)
 2. **Beweise:** A/V-Differenz in ms, Stichproben-Ergebnis, + bei B-Roll: Sync
    verifiziert (Playwright-Beweis)
 3. **Entscheidungen die er treffen muss:** Content-Gaps, größte Graufälle
-4. **Sein Workflow:** Cockpit im Browser öffnen → Proxy schauen → Graufälle aus
+4. **Sein Workflow:** Reiter „Cutter“ öffnen (ohne Kommandozentrale: Cockpit im Browser) → Proxy schauen → Graufälle aus
    Liste anhören → im Cockpit nachcutten (W/Q/E, Trim, Gain-Linie; B-Roll-Sync-Spur
    folgt den Hauptclips beim Trimmen automatisch, Overlay pro Clip im Inspector
    schaltbar) → "Neu rendern"

@@ -118,12 +118,13 @@ Erkläre deinem User:
   übernimmt (Transkription → Entscheidungen → Schnitt+QA → Render).
 - **Dauer:** Bei 60 Min Video ca. eine Stunde, läuft größtenteils allein.
 - **Cockpit:** Am Ende öffnet sich das Cut-Cockpit auf
-  `http://127.0.0.1:8766/` im Browser — Feinschnitt wie in CapCut
+  `http://127.0.0.1:8766/` im Browser (mit der Kommandozentrale im Reiter
+  „Cutter“) — Feinschnitt wie in CapCut
   (W/Q/E-Cuts, Trimmen mit echter Waveform, Gain, B-Roll-Slots) und rechts
   ein Claude-Terminal mit dem Cutting-Agenten.
 - **Kosten-Gefühl:** Transkription ~$0.21 pro Audio-Stunde vom
   $50-Startguthaben.
 
 Wenn dein User die Kommandozentrale (Agentic OS) nutzt: Weiter mit
-`INSTALL-AGENTIC-OS.md` (Cutter-Pfad hinterlegen, am Plugin wird nichts
-installiert, das Cockpit läuft im Browser).
+`INSTALL-AGENTIC-OS.md` (Cutter-Pfad hinterlegen und den Reiter „Cutter“
+anmelden, am Plugin wird nichts installiert).

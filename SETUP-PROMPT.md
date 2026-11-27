@@ -14,9 +14,9 @@ Ich will mir das Cutting-Cockpit aus dem Resource Pack einrichten, über meinen 
    - Leg den Zugang aus dem Befehl (alles nach `X-Skaile-Zugang: `) als einzige Zeile in `$HOME/.skaile/zugang` ab (Windows: `$env:USERPROFILE\.skaile\zugang`, Mac danach `chmod 600`). Nimm dafür genau den Ordner aus `$HOME` bzw. `$env:USERPROFILE`, rate keinen anderen, damit spätere Updates ihn finden. Lösch dann den Hilfsordner. Geh danach in den Ordner `~/Documents/Projects/claude-video-cutter`.
 2. Lies die INSTALL.md im Repo und führ sie komplett mit mir durch. Sie ist an dich adressiert: Voraussetzungen prüfen (Python 3.12, ffmpeg), die Python-Umgebung bauen, Agent + Skills mit dem richtigen Pfad installieren. Was fehlt, installierst du mit mir zusammen - sag mir vorher, was und warum.
 3. Für die Transkription brauche ich einen AssemblyAI-Schlüssel: sag mir, wo ich ihn hole (assemblyai.com, kostenloses Konto), und leg ihn als AAI_KEY in die .env (Vorlage .env.example liegt im Repo). Ein Video kostet Cent-Beträge.
-4. Nutze ich die Kommandozentrale (Agentic OS): Lies INSTALL-AGENTIC-OS.md, hinterleg den Cutter-Pfad und sag mir, wo ich Cutter und Cockpit finde. Am Plugin wird nichts installiert, das Cockpit läuft immer im Browser.
+4. Nutze ich die Kommandozentrale (Agentic OS): Lies INSTALL-AGENTIC-OS.md und arbeite sie ab. Sie hinterlegt den Cutter-Pfad und meldet den Cutter an, dann zeigt die Kommandozentrale den Reiter „Cutter“ mit dem Cockpit. Am Plugin wird nichts installiert. Falls nicht: alles läuft genauso im Browser.
 5. Danach ein Testlauf mit einer kurzen Datei (1 bis 2 Minuten): [PFAD ZU EINEM KURZEN TESTVIDEO]. Starte dafür Claude Code einmal neu, damit Agent und Skills geladen sind, und lass dann den video-cutter-Agenten den kompletten Durchlauf machen.
-6. Wenn am Ende das Cockpit im Browser aufgeht, sind wir fertig.
+6. Wenn am Ende das Cockpit aufgeht (im Reiter „Cutter“ der Kommandozentrale oder im Browser), sind wir fertig.
 
 Wenn irgendwas scheitert, zeig mir die genaue Fehlermeldung, statt es als erledigt zu melden.
 

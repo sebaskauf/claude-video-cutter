@@ -88,10 +88,11 @@ schneide und das Cut-Cockpit im Browser auf 127.0.0.1:8766 öffne.
 ```
 
 **Du nutzt die Kommandozentrale ([Agentic OS](https://github.com/sebaskauf/agentic-os))?**
-Dann nimm den Prompt oben genauso. Einen CUTTER-Reiter gibt es in der
-Kommandozentrale nicht, und am Plugin wird nichts installiert: Das Cockpit
-öffnet sich im Browser, den Agenten `video-cutter` startest du dort über
-„Neuer Chat“. Was Claude dafür tut, steht in `INSTALL-AGENTIC-OS.md`.
+Dann nimm den Prompt oben genauso. Ab Version 0.6.0 bekommst du dort den
+Reiter **Cutter** mit dem Cut-Cockpit, den Schnitt startest du wie gewohnt im
+Chat. Am Plugin wird nichts installiert, das Setup legt
+nur eine kleine Anmeldedatei an (`~/.skaile/systeme/cutter.json`). Was Claude
+dafür tut, steht in `INSTALL-AGENTIC-OS.md`.
 
 ## Benutzung
 
