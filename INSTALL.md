@@ -125,6 +125,6 @@ Erkläre deinem User:
 - **Kosten-Gefühl:** Transkription ~$0.21 pro Audio-Stunde vom
   $50-Startguthaben.
 
-Wenn dein User die Kommandozentrale (Agentic OS) nutzt: Weiter mit
-`INSTALL-AGENTIC-OS.md` (Cutter-Pfad hinterlegen und den Reiter „Cutter“
-anmelden, am Plugin wird nichts installiert).
+Danach immer, ohne Rückfrage: Weiter mit `INSTALL-AGENTIC-OS.md`
+(Cutter-Pfad hinterlegen und den Reiter „Cutter“ anmelden, am Plugin wird
+nichts installiert, ohne Kommandozentrale schadet die Anmeldung nicht).

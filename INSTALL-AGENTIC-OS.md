@@ -54,6 +54,7 @@ else
 EOF
   mv "$ZIEL/.cutter.json.tmp" "$ZIEL/cutter.json"
   cat "$BASIS/.claude-video-cutter-path" "$ZIEL/cutter.json"
+  echo "OK: Der Reiter „Cutter“ erscheint sofort in der Kommandozentrale (ab Version 0.6.0), ohne Neustart von Obsidian oder Claude Code."
 fi
 ```
 
@@ -67,6 +68,8 @@ Zeig ihm die Ausgabe von `cat` und sag ihm genau zwei Sätze:
 
 1. Der Reiter „Cutter“ erscheint sofort in deiner Kommandozentrale, dort läuft nach jedem Schnitt das Cut-Cockpit, einen Schnitt startest du wie gewohnt im Chat („Schneide dieses Video: <Pfad>“).
 2. Siehst du ihn nicht, hast du eine Kommandozentrale vor Version 0.6.0: Schick den Kommandozentrale-Prompt einmal neu (System 2: Dein Agentic OS bzw. Phase 4 · 3. Deine Kommandozentrale), deine Daten bleiben erhalten.
+
+Geht das Setup danach weiter, gehören beide Sätze auch in deine Schlussübersicht. Sag nie, der Reiter in der Kommandozentrale erscheine erst nach einem Neustart: Er braucht keinen, weder von Obsidian noch von Claude Code.
 
 Hat er noch die alte Terminal-Fassung: Ihr CUTTER-Reiter zeigt den Cutter nach
 einem Neuladen von Obsidian, neue Funktionen kommen nur noch in die
